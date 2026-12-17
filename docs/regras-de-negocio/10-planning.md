@@ -10,6 +10,7 @@ mostra **uma** Sprint unificada por vez.
 
 **Implementado em:**
 `src/main/services/azure/planning.ts` · `src/main/services/azure/planning-item.ts` ·
+`src/main/services/azure/team-members.ts` ·
 `src/renderer/src/features/planning/` · `src/main/services/ai/sprint-goal.ts` ·
 `src/shared/ai.ts`
 
@@ -291,63 +292,170 @@ filtro.
 
 ### RN-PLN-15 · Fórmula
 
+*Reescrita em 2026-12-17: a capacidade deixou de ser uma só para a Squad e passou a
+ser de cada Produto, a partir da alocação das pessoas (`RN-PLN-28`).*
+
+A capacidade é calculada **por Produto e por disciplina**:
+
 ```
-capacidade da disciplina = devs da disciplina × horas produtivas × dias da sprint × (1 − % reservado a bugs da disciplina)
+capacidade do Produto = pessoas alocadas × horas produtivas × dias da sprint × (1 − % de bugs do Produto)
+pessoas alocadas      = soma dos percentuais de alocação no Produto das pessoas da disciplina ÷ 100
 ```
+
+Ana, de backend, com 100% na Loja Online, e Bruno, de backend, com 50% na Loja
+Online, dão 1,5 pessoa de backend na Loja Online.
+
+Uma visão com vários Produtos (a Squad inteira ou um Grupo) **soma a capacidade dos
+seus Produtos**, cada um com o seu % de bugs. Os devs dessa visão são a soma das
+pessoas alocadas, e o % de bugs que ela mostra é a **média dos Produtos ponderada
+pelas horas**: `1 − capacidade ÷ horas antes da reserva`. Uma média simples daria a um
+Produto com meio dev o mesmo peso de um com três.
 
 As **horas produtivas por dia** vêm de `calendar.productiveHoursPerDay` e são menos
 que o expediente inteiro: o resto é cerimônia, apoio e interrupção. Usar o
 expediente cheio produziria uma capacidade que nunca se cumpre.
 
 O percentual reservado a bugs desconta o trabalho reativo que não está no
-planejamento. **Cada disciplina tem o seu** — frontend e backend raramente recebem
-a mesma carga de bugs, e um percentual único superestimava uma e subestimava a
-outra.
+planejamento. **Cada Produto tem o seu, por disciplina**: um Produto recebe mais bugs
+de frontend que outro, e um percentual único da Squad superestimava um e subestimava
+o outro.
 
-Na Configuração os campos são `capacityDefaults.frontBugPercent` e
-`capacityDefaults.backBugPercent`. Arquivos anteriores à separação têm só
-`bugPercent`, que continua aceito e vale para a disciplina que não tiver o próprio
-campo; sem nenhum dos dois, a Configuração é recusada apontando o campo que falta.
+QA entra na alocação, mas **não tem capacidade medida**, como antes: o indicador de
+capacidade é de frontend e de backend.
+
+**Implementado em:** `allocationCapacity`, em
+`src/renderer/src/features/planning/planning-allocation.ts` · teste em
+`planning-allocation.test.ts`.
 
 ### RN-PLN-16 · Parâmetros ajustáveis
 
-Devs de frontend, devs de backend, dias da sprint e o percentual reservado a bugs
-de cada disciplina são editáveis na tela e ficam nos **Dados de trabalho** do Perfil, na chave
-`planning:capacity` — uma só para o Perfil, valendo para todos os Produtos. Com
-Squads, cada uma tem a sua (`RN-PLN-22`), e esta passa a ser só o ponto de partida.
+*Reescrita em 2026-12-17: os devs por disciplina deixaram de ser digitados e passaram
+a sair da alocação (`RN-PLN-28`); o % de bugs passou a ser de cada Produto.*
 
-Devs aceitam **valores fracionários** (2,5 devs) — é comum alguém dividir o tempo
-entre Produtos.
+| Parâmetro | De quem é | Onde se edita | Guardado em |
+| --- | --- | --- | --- |
+| Devs frontend e backend | Da sprint | Calculados da alocação; não se digitam | — |
+| % de bugs frontend e backend | De cada Produto, vale para todas as sprints | Na visão do Produto | `planning:bugs:<ID do Produto>` |
+| Dias da sprint | Da Squad, vale para todas as sprints | Onde se edita a alocação (`RN-PLN-22`) | `planning:capacity:<ID da Squad>` |
 
-Os valores iniciais vêm de `capacityDefaults` na Configuração. O que o PO nunca
-editou continua seguindo a Configuração; o que editou fica com o valor dele. Um
-percentual único de bugs editado antes da separação por disciplina vale para as
-duas, até o PO editar cada uma.
+Tudo fica nos **Dados de trabalho** do Perfil, com o ID, nunca o nome (`RN-CFG-08`).
+
+O **% de bugs** aceita de 0 a 100. Um Produto que o PO nunca editou parte da reserva
+que a Squad tinha antes desta regra (o que estava gravado na aba, ou os
+`capacityDefaults` da Squad, ou os gerais, na ordem da `RN-PLN-22`). Assim, ligar a
+regra nova não muda a reserva de ninguém.
+
+Os **dias da sprint** seguem a mesma ordem de antes.
+
+`capacityDefaults.frontDevs` e `capacityDefaults.backDevs` continuam aceitos na
+Configuração, mas não são mais usados: os devs saem da alocação.
 
 ### RN-PLN-22 · Capacidade por Squad
 
-Cada Squad tem pessoas próprias, então a capacidade do Planning é **de cada Squad**,
-nos Dados de trabalho, na chave `planning:capacity:<id da Squad>`. O título do painel
-diz de qual Squad é a capacidade. Ela vale para todas as visões da aba: a Squad
-inteira e cada Produto dela.
+*Reescrita em 2026-12-17: a Squad passou a ter o time e a alocação (`RN-PLN-27`,
+`RN-PLN-28`); a capacidade passou a ser de cada Produto (`RN-PLN-15`).*
 
-De onde vem o valor, em ordem:
+Cada Squad tem **o seu time, a sua alocação e os seus dias da sprint**. Sem Squads na
+Configuração, o Perfil faz o papel de uma Squad só, com todos os Produtos de sprint,
+e guarda os dados com o ID `perfil`.
 
-1. o que o PO editou na aba da Squad;
+**Onde se edita o time, a alocação e os dias:**
+
+- Na **Squad inteira**, quando a Squad tem dois ou mais Produtos. A visão de um
+  Produto ou de um Grupo só mostra o resultado, com um link para a Squad inteira:
+  uma tabela só garante que a soma de cada pessoa bate.
+- Quando não existe Squad inteira (Squad de um Produto só, ou Perfil sem Squads), em
+  cada visão: a tabela mostra só as colunas dos Produtos da seleção.
+
+De onde vêm os dias da sprint, em ordem:
+
+1. o que o PO editou na Squad;
 2. se nada foi editado, `capacityDefaults` da própria Squad, quando a Configuração os
    define;
 3. senão, a capacidade única gravada antes das Squads (`planning:capacity`), sobre
    os `capacityDefaults` gerais.
 
-A primeira edição na aba grava a capacidade inteira na Squad: dali em diante ela não
-depende mais da capacidade única. Assim, ligar as Squads não apaga nada: cada Squad
-começa com o que o PO já tinha.
-
 **Implementado em:** `resolveSquadCapacity`, em
 `src/renderer/src/features/planning/planning-rules.ts` ·
-`src/renderer/src/features/planning/planning-work-data.ts` (`useCapacity`)
+`src/renderer/src/features/planning/planning-work-data.ts`
 
 **Cenário:** `squads`
+
+### RN-PLN-27 · O time da Squad
+
+A alocação é feita sobre uma lista de pessoas, **o time da Squad**. Cada pessoa tem
+um nome e **uma disciplina**: Frontend, Backend ou QA. Ninguém é fullstack: quem
+divide o tempo entre front e back entra pela disciplina principal.
+
+O time se monta **pessoa a pessoa**, num campo de busca:
+
+- O campo lista os membros dos times dos Produtos da Squad: o `team` de cada Produto
+  e, sem ele, o time padrão do projeto. Quem está em mais de um time aparece uma vez,
+  grupos de segurança não entram e quem já está no time não aparece de novo. O PO
+  digita parte do nome e escolhe quem entra. **Nada entra sozinho:** o time do Azure
+  costuma ter gente que não é de desenvolvimento.
+- Se o nome digitado não está na lista, o campo oferece **adicionar à mão**, para quem
+  não está no time do Azure (um terceiro, alguém emprestado de outra Squad).
+
+Pessoa nova, de qualquer origem, entra **sem disciplina** e não conta na capacidade
+até o PO escolher uma. Um padrão errado (todo mundo de backend, por exemplo)
+produziria capacidade sem ninguém perceber.
+
+**Remover** uma pessoa a tira do time e da alocação de todas as sprints.
+
+O time fica nos Dados de trabalho em `planning:team:<ID da Squad>`. De quem vem do
+Azure guarda-se o ID e o nome exibido, **nunca o e-mail**. A busca é uma leitura
+(`RN-SEC-20`) e usa o escopo **Project and Team → Read**, que o PAT já tem.
+
+**Foto:** quem veio do Azure aparece com a foto do Azure, como na Daily. A foto é
+buscada pelo main a cada abertura, com o escopo **Graph → Read**, e **não é
+guardada** nos Dados de trabalho. Sem foto (escopo ausente, pessoa adicionada à mão,
+demonstração), aparecem as iniciais numa cor derivada do nome.
+
+**Implementado em:** `src/main/services/azure/team-members.ts` ·
+`src/renderer/src/features/planning/planning-allocation.ts` · teste em
+`team-members.test.ts` e `planning-allocation.test.ts`.
+
+### RN-PLN-28 · Alocação por sprint
+
+**Pergunta que responde:** quanto desta sprint cada pessoa dedica a cada Produto?
+
+A alocação é uma tabela de pessoas (`RN-PLN-27`) por Produtos da Squad. Cada célula é
+um percentual inteiro de 0 a 100; vazio é 0.
+
+- A coluna **Na sprint** soma os percentuais da pessoa em todos os Produtos da Squad.
+  **Abaixo de 100% é normal**: férias, folga e treinamento tiram a pessoa de parte da
+  sprint. **Acima de 100%** a soma fica âmbar, como aviso, mas é aceita: o PO pode
+  estar simulando.
+- **Cada sprint tem a sua alocação.** Ela fica nos Dados de trabalho em
+  `planning:allocation:<ID da Squad>`, separada pela chave da Sprint unificada
+  (`RN-GLB-04`).
+- **Sprint sem alocação não tem capacidade.** Os indicadores ficam cinza, com "Sem
+  alocação", em vez de acusar estouro, e o resumo diz o mesmo. A tela oferece
+  **Copiar da sprint anterior**, que traz a alocação da sprint mais recente, anterior
+  a esta, que tenha uma; e **Começar do zero**, que abre a tabela vazia. Copiar e ir
+  ajustando é como o PO planeja as próximas sprints em sequência (`RN-PLN-01`).
+- Numa sprint que já tem alocação, **Recopiar da sprint anterior** substitui a
+  alocação inteira, depois de confirmar.
+- A cópia leva os percentuais; a disciplina é da pessoa, não da sprint.
+
+**Implementado em:** `src/renderer/src/features/planning/planning-allocation.ts` ·
+`AllocationTable.tsx` · teste em `planning-allocation.test.ts`.
+
+**Cenário:** `squads`
+
+### RN-PLN-29 · Capacidade de cada Produto na Squad inteira
+
+Na Squad inteira, abaixo dos indicadores da Squad, a tabela **Por Produto** mostra,
+para cada Produto, o % de bugs, o alocado contra a capacidade e a situação, por
+disciplina (`RN-PLN-17`).
+
+Responde a _"algum Produto estoura mesmo com a Squad dentro da capacidade?"_: horas
+que sobram num Produto não cobrem o que falta em outro, porque as pessoas estão
+alocadas a um Produto.
+
+Na visão de um Produto, o painel mostra **quem está alocado nele** nesta sprint, com
+a disciplina e o percentual, e compara só os itens dele com só as pessoas dele.
 
 ### RN-PLN-17 · Alocado × capacidade
 
@@ -406,8 +514,14 @@ seções, nesta ordem:
    geral** compara a soma do alocado de frontend e backend com a soma das duas
    capacidades. No Grupo, uma segunda tabela traz a parte de cada Produto e o seu
    percentual no total da sprint (`RN-PLN-14`).
-2. **Capacidade da sprint** — os parâmetros comuns (`RN-PLN-16`) e, por disciplina,
-   devs, reserva a bugs, capacidade, alocado e saldo. O saldo fica negativo quando o alocado passa.
+2. **Capacidade da sprint** — os dias da sprint e, por disciplina, devs, reserva a
+   bugs, capacidade, alocado e saldo, da seleção (`RN-PLN-15`). O saldo fica negativo
+   quando o alocado passa. Na Squad inteira e no Grupo, a reserva é a média ponderada
+   dos Produtos, e duas tabelas a mais vêm em seguida: **Capacidade por Produto**
+   (`RN-PLN-29`) e **Alocação do time**, com cada pessoa, a disciplina, o percentual em
+   cada Produto e o total na sprint. No Produto, a tabela a mais é **Quem está no
+   Produto**, com as pessoas alocadas nele. Sem alocação na sprint, a seção diz isso
+   no lugar dos números (`RN-PLN-28`).
 3. **Itens da sprint** — ID com link para o work item, título com a etiqueta de
    remanescente (`RN-PLN-11`) ou de antecipado (`RN-PLN-25`), Produto (só no Grupo), prioridade, pontos por
    disciplina e total, com uma linha de total no fim.
@@ -415,9 +529,10 @@ seções, nesta ordem:
 Disciplina sem campo de esforço na Configuração some do resumo como some da tela
 (`RN-PLN-03`); sem frontend nem backend, não há seção de capacidade.
 
-**Casos de borda:** a capacidade é uma só para o Perfil (`RN-PLN-16`), então o
-resumo de um Produto compara os itens **dele** com a capacidade do time inteiro —
-igual à tela. Sem item marcado, a seção de itens traz só o aviso.
+**Casos de borda:** o resumo de um Produto compara os itens dele com a capacidade
+dele, como a tela (`RN-PLN-15`). Os nomes do time vão no resumo, que o PO cola para o
+próprio time; não vão no pedido para a IA (`RN-PLN-21`). Sem item marcado, a seção de
+itens traz só o aviso.
 
 ### RN-PLN-19 · Formato da cópia
 

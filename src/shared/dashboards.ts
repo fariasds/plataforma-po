@@ -321,6 +321,15 @@ export interface PlanningResult {
 }
 
 /** A single work item looked up by ID, before any percentage is applied. */
+/**
+ * Membro de um time do Azure, para montar o time da Squad no Planning (RN-PLN-27).
+ * Só o ID e o nome exibido: o e-mail (`uniqueName`) não sai do main.
+ */
+export interface TeamMemberRef {
+  id: string
+  name: string
+}
+
 export interface PlanningLookupItem {
   id: number
   title: string

@@ -3,6 +3,7 @@ import { getDailyData } from '../services/azure/daily'
 import { getCurrentUser } from '../services/azure/directory'
 import { getPlanningData } from '../services/azure/planning'
 import { getPlanningItem } from '../services/azure/planning-item'
+import { getTeamAvatars, getTeamMembers } from '../services/azure/team-members'
 import { getSprintDeliveryData } from '../services/azure/sprint-delivery'
 import { getTeamPerformanceData } from '../services/azure/team-performance'
 import { activeScope } from '../services/azure/scope'
@@ -43,6 +44,16 @@ export function registerAzureHandlers(): void {
   })
 
   handle('getPlanningItem', (id) => getPlanningItem(id))
+
+  handle('getTeamMembers', (selectionId) => {
+    activeScope(selectionId)
+    return getTeamMembers(selectionId)
+  })
+
+  handle('getTeamAvatars', (selectionId, memberIds) => {
+    activeScope(selectionId)
+    return getTeamAvatars(selectionId, memberIds)
+  })
 
   handle('getDaily', (selectionId, sprint) => {
     activeScope(selectionId)

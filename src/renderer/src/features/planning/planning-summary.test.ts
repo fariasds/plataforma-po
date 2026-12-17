@@ -9,6 +9,7 @@ import {
   type SummaryTable
 } from './planning-summary'
 import { buildPlanningRows } from './planning-rules'
+import { allocationCapacity, type SprintAllocation, type TeamMember } from './planning-allocation'
 
 // Resumo do Planning com dados fictícios: organização `contoso`, Grupo "Comércio"
 // com os Produtos "Loja Online" e "App Mobile".
@@ -46,6 +47,42 @@ const PRODUCTS = [
   { id: 'app-mobile', name: 'App Mobile' }
 ]
 
+// Time fictício: dois de front e três de back no Grupo, todos com 20% de bugs.
+const TEAM: TeamMember[] = [
+  { id: 'f1', name: 'Fernanda', discipline: 'frontend' },
+  { id: 'f2', name: 'Caio', discipline: 'frontend' },
+  { id: 'f3', name: 'Flávia', discipline: 'frontend' },
+  { id: 'b1', name: 'Bruno', discipline: 'backend' },
+  { id: 'b2', name: 'Beatriz', discipline: 'backend' },
+  { id: 'b3', name: 'Breno', discipline: 'backend' }
+]
+
+const ALLOCATION: SprintAllocation = {
+  f1: { 'loja-online': 100 },
+  f2: { 'app-mobile': 100 },
+  b1: { 'loja-online': 100 },
+  b2: { 'app-mobile': 100 },
+  b3: { 'loja-online': 50, 'app-mobile': 50 }
+}
+
+/** Capacidade e time de uma seleção, calculados pela alocação (RN-PLN-15). */
+function withAllocation(
+  products: Array<{ id: string }>,
+  allocation: SprintAllocation | null = ALLOCATION
+): Pick<PlanningSummaryInput, 'capacity' | 'team'> {
+  return {
+    capacity: allocationCapacity({
+      team: TEAM,
+      allocation: allocation ?? {},
+      productIds: products.map((p) => p.id),
+      bugs: () => ({ frontBugPercent: 20, backBugPercent: 20 }),
+      sprintDays: 10,
+      productiveHoursPerDay: 6
+    }),
+    team: { members: TEAM, allocation }
+  }
+}
+
 /** Grupo com 103 desmarcado e 102 remanescente; capacidade de 96h e 144h. */
 function groupInput(overrides: Partial<PlanningSummaryInput> = {}): PlanningSummaryInput {
   return {
@@ -59,13 +96,8 @@ function groupInput(overrides: Partial<PlanningSummaryInput> = {}): PlanningSumm
     uncheckedIds: new Set([103]),
     manualIds: new Set([102]),
     effort: { frontend: true, backend: true, qa: true },
-    capacity: {
-      frontDevs: 2,
-      backDevs: 3,
-      sprintDays: 10,
-      frontBugPercent: 20,
-      backBugPercent: 20
-    },
+    ...withAllocation(PRODUCTS),
+    sprintDays: 10,
     productiveHoursPerDay: 6,
     storyPoints: { '1': 3, '2': 6, '3': 12, '5': 24, '8': 36, '13': 60 },
     ...overrides
@@ -79,6 +111,7 @@ function productInput(overrides: Partial<PlanningSummaryInput> = {}): PlanningSu
     products: [PRODUCTS[0]],
     isGroup: false,
     items: ITEMS.filter((i) => i.product === 'loja-online'),
+    ...withAllocation([PRODUCTS[0]]),
     ...overrides
   })
 }
@@ -120,27 +153,15 @@ describe('Resumo geral (RN-PLN-18)', () => {
 
   it('o uso geral é o alocado de front e back sobre a capacidade das duas', () => {
     // 84h + 120h alocadas sobre 86,4h + 144h: front no limite, geral dentro.
-    const capacity = {
-      frontDevs: 1.8,
-      backDevs: 3,
-      sprintDays: 10,
-      frontBugPercent: 20,
-      backBugPercent: 20
-    }
-    const rows = texts(sections(groupInput({ capacity }))['Resumo geral'][0])
+    const capacity = withAllocation(PRODUCTS, { ...ALLOCATION, f2: { 'app-mobile': 80 } })
+    const rows = texts(sections(groupInput(capacity))['Resumo geral'][0])
     expect(rows[0].slice(2)).toEqual(['97%', '🟡 No limite'])
     expect(rows[3].slice(2)).toEqual(['89%', '🟢 Dentro da capacidade'])
   })
 
   it('acima de 100% a situação é acima da capacidade, com o excedente real', () => {
-    const capacity = {
-      frontDevs: 1,
-      backDevs: 3,
-      sprintDays: 10,
-      frontBugPercent: 20,
-      backBugPercent: 20
-    }
-    const rows = texts(sections(groupInput({ capacity }))['Resumo geral'][0])
+    const capacity = withAllocation(PRODUCTS, { ...ALLOCATION, f2: {} })
+    const rows = texts(sections(groupInput(capacity))['Resumo geral'][0])
     expect(rows[0].slice(2)).toEqual(['175%', '🔴 Acima da capacidade'])
   })
 
@@ -174,7 +195,7 @@ describe('Capacidade da sprint', () => {
     expect(section.tables[0].headers).toEqual(['', 'Front', 'Back'])
     expect(texts(section.tables[0])).toEqual([
       ['Devs', '2', '3'],
-      ['Reserva a bugs', '20%', '20%'],
+      ['Reserva a bugs (média dos Produtos)', '20%', '20%'],
       ['Capacidade', '96h', '144h'],
       ['Alocado', '84h', '120h'],
       ['Saldo', '12h', '24h']
@@ -182,33 +203,70 @@ describe('Capacidade da sprint', () => {
   })
 
   it('saldo negativo quando o alocado passa da capacidade', () => {
-    const capacity = {
-      frontDevs: 1,
-      backDevs: 3,
-      sprintDays: 10,
-      frontBugPercent: 20,
-      backBugPercent: 20
-    }
-    const rows = texts(sections(groupInput({ capacity }))['Capacidade da sprint'][0])
+    const capacity = withAllocation(PRODUCTS, { ...ALLOCATION, f2: {} })
+    const rows = texts(sections(groupInput(capacity))['Capacidade da sprint'][0])
     expect(rows[4]).toEqual(['Saldo', '-36h', '24h'])
   })
 
   it('dev fracionário sai com vírgula', () => {
-    const capacity = {
-      frontDevs: 2.5,
-      backDevs: 3,
-      sprintDays: 10,
-      frontBugPercent: 20,
-      backBugPercent: 20
-    }
-    const rows = texts(sections(groupInput({ capacity }))['Capacidade da sprint'][0])
+    const capacity = withAllocation(PRODUCTS, { ...ALLOCATION, f3: { 'loja-online': 50 } })
+    const rows = texts(sections(groupInput(capacity))['Capacidade da sprint'][0])
     expect(rows[0]).toEqual(['Devs', '2,5', '3'])
   })
 
-  it('a capacidade é a mesma no Produto e no Grupo; muda só o alocado (RN-PLN-16)', () => {
+  it('o Produto compara os itens dele com as pessoas dele (RN-PLN-15)', () => {
     const rows = texts(sections(productInput())['Capacidade da sprint'][0])
-    expect(rows[2]).toEqual(['Capacidade', '96h', '144h'])
+    // Loja: Fernanda 100% de front; Bruno 100% e Breno 50% de back.
+    expect(rows[0]).toEqual(['Devs', '1', '1,5'])
+    expect(rows[1]).toEqual(['Reserva a bugs', '20%', '20%'])
+    expect(rows[2]).toEqual(['Capacidade', '48h', '72h'])
     expect(rows[3]).toEqual(['Alocado', '48h', '60h'])
+  })
+
+  it('no Grupo, cada Produto contra a própria capacidade e a alocação do time (RN-PLN-29)', () => {
+    const [, byProduct, team] = sections(groupInput())['Capacidade da sprint']
+    expect(byProduct.title).toBe('Capacidade por Produto')
+    expect(texts(byProduct)).toEqual([
+      ['Loja Online', '1', '20%', '48h / 48h 🟡', '1,5', '20%', '60h / 72h 🟢'],
+      ['App Mobile', '1', '20%', '36h / 48h 🟢', '1,5', '20%', '60h / 72h 🟢']
+    ])
+    expect(team.title).toBe('Alocação do time')
+    expect(team.headers).toEqual([
+      'Colaborador',
+      'Disciplina',
+      'Loja Online',
+      'App Mobile',
+      'Na sprint'
+    ])
+    expect(texts(team)).toEqual([
+      ['Fernanda', 'Frontend', '100%', '—', '100%'],
+      ['Caio', 'Frontend', '—', '100%', '100%'],
+      ['Bruno', 'Backend', '100%', '—', '100%'],
+      ['Beatriz', 'Backend', '—', '100%', '100%'],
+      ['Breno', 'Backend', '50%', '50%', '100%']
+    ])
+  })
+
+  it('no Produto, a tabela a mais é quem está nele', () => {
+    const [, who] = sections(productInput())['Capacidade da sprint']
+    expect(who.title).toBe('Quem está no Loja Online')
+    expect(texts(who)).toEqual([
+      ['Fernanda', 'Frontend', '100%'],
+      ['Bruno', 'Backend', '100%'],
+      ['Breno', 'Backend', '50%']
+    ])
+  })
+
+  it('sprint sem alocação diz isso no lugar dos números (RN-PLN-28)', () => {
+    const input = groupInput(withAllocation(PRODUCTS, null))
+    const summary = buildPlanningSummary(input)
+    const capacity = summary.sections.find((s) => s.title === 'Capacidade da sprint')!
+    expect(capacity.note).toBe(
+      'Esta sprint ainda não tem alocação do time: não há capacidade a comparar.'
+    )
+    expect(capacity.tables).toEqual([])
+    const rows = texts(sections(input)['Resumo geral'][0])
+    expect(rows[0].slice(2)).toEqual(['—', '⚪ Sem alocação'])
   })
 })
 
@@ -403,7 +461,9 @@ describe('saídas (RN-PLN-19)', () => {
     expect(html).toContain('<h2>Itens da sprint</h2>')
     expect(html).toContain('<a href="https://dev.azure.com/contoso/_workitems/edit/101">#101</a>')
     expect(html).toContain('Carrinho perde o cupom <strong>[Remanescente]</strong>')
-    expect(html.match(/<table>/g)).toHaveLength(4)
+    // Resumo geral (2), capacidade com Por Produto e Alocação do time (3), itens (1).
+    expect(html.match(/<table>/g)).toHaveLength(6)
+    expect(html).toContain('<h3>Alocação do time</h3>')
   })
 
   it('o título do item nunca vira marcação no HTML', () => {

@@ -9,7 +9,7 @@ import { formatDateTime, t } from '../../i18n'
 import { useConfiguration } from '../../ipc/useAzure'
 import { STATUS } from '../../theme'
 import { buildPlanningSummary, summaryToHtml, summaryToMarkdown } from './planning-summary'
-import { planningKeys, useCapacity, useStoredValues } from './planning-work-data'
+import { planningKeys, useStoredValues, type PlanningPool } from './planning-work-data'
 import { SprintGoalField } from './SprintGoalField'
 
 const { Text } = Typography
@@ -27,6 +27,8 @@ interface Props {
   uncheckedIds: ReadonlySet<number>
   manualIds: ReadonlySet<number>
   effort: { frontend: boolean; backend: boolean; qa: boolean }
+  /** Time, alocação e capacidade da seleção, os mesmos da tela (RN-PLN-15). */
+  pool: PlanningPool
 }
 
 /**
@@ -44,11 +46,11 @@ export function ShareSummaryModal({
   items,
   uncheckedIds,
   manualIds,
-  effort
+  effort,
+  pool
 }: Props): React.JSX.Element {
   const { storyPoints } = useConfiguration()
   const organization = useLinkOrganization()
-  const { config, productiveHours } = useCapacity()
   const [generatedAt] = useState(() => formatDateTime(new Date().toISOString()))
   const [result, setResult] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [showUnchecked, setShowUnchecked] = useState(false)
@@ -73,8 +75,10 @@ export function ShareSummaryModal({
     effort,
     organization,
     generatedAt,
-    capacity: config,
-    productiveHoursPerDay: productiveHours,
+    capacity: pool.capacity,
+    sprintDays: pool.sprintDays,
+    productiveHoursPerDay: pool.productiveHours,
+    team: { members: pool.team, allocation: pool.allocation },
     storyPoints,
     goal,
     showUnchecked

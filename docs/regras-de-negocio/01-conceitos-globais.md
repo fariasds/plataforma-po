@@ -364,7 +364,8 @@ mostram só o que é dela.
 - **A Home não tem abas.** Ela não mostra dado de Squad, então as abas somem nela e
   voltam ao abrir outra tela, na mesma Squad de antes. O momento da sprint da Home é
   o da Sprint unificada de todos os Produtos, como sem Squads (`RN-HOM-02`).
-- **A capacidade do Planning é de cada Squad** (`RN-PLN-22`).
+- **O time, a alocação e os dias da sprint do Planning são de cada Squad**
+  (`RN-PLN-22`, `RN-PLN-28`); o % de bugs é de cada Produto (`RN-PLN-16`).
 - **Nome, cor e Produtos de cada Squad** se escolhem no assistente de configuração
   ou no arquivo. A cor é opcional: sem ela, a aba usa um cinza neutro. Ela é
   identidade, como a do Produto, nunca situação.

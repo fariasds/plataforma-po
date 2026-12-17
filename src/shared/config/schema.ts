@@ -287,8 +287,16 @@ const bugPercentSchema = z.number().min(0).max(100)
 
 const capacityDefaultsSchema = z
   .strictObject({
-    frontDevs: z.number().min(0).describe('Pessoas de frontend (aceita fração).'),
-    backDevs: z.number().min(0).describe('Pessoas de backend (aceita fração).'),
+    // Sem uso desde a alocação do time (RN-PLN-16); continuam aceitos para não
+    // recusar a Configuração de quem já os tem.
+    frontDevs: z
+      .number()
+      .min(0)
+      .describe('Sem uso: os devs de frontend vêm da alocação do time no Planning.'),
+    backDevs: z
+      .number()
+      .min(0)
+      .describe('Sem uso: os devs de backend vêm da alocação do time no Planning.'),
     sprintDays: z.int().min(1).describe('Dias úteis de uma sprint.'),
     frontBugPercent: bugPercentSchema
       .optional()
