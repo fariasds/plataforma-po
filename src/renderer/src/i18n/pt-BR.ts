@@ -438,10 +438,16 @@ export const ptBR = {
       'RN-PLN-15': {
         title: 'Capacidade da sprint',
         text:
-          'Devs × horas produtivas × dias da sprint, descontando o percentual reservado a bugs — um para frontend e outro para backend. ' +
-          'As horas produtivas por dia vêm do Calendário da Configuração e são menos que o expediente: o resto é cerimônia, apoio e interrupção. ' +
-          'Frontend e backend são medidos separadamente, e o alocado converte complexidade em horas pela tabela de pontos da Configuração. ' +
+          'Cada Produto tem a sua: pessoas alocadas nele × horas produtivas × dias da sprint, descontando o % de bugs do Produto, um para frontend e outro para backend. ' +
+          'Os devs saem da alocação do time; a Squad inteira e o Grupo somam os Produtos, e o % de bugs deles é a média dos Produtos ponderada pelas horas. ' +
+          'O alocado converte complexidade em horas pela tabela de pontos da Configuração. ' +
           'Abaixo de 95% da capacidade está dentro; de 95% a 100%, no limite; acima de 100%, acima da capacidade.'
+      },
+      'RN-PLN-28': {
+        title: 'Alocação do time',
+        text:
+          'Quanto desta sprint cada pessoa dedica a cada Produto. Abaixo de 100% é normal: férias e folga tiram a pessoa de parte da sprint; acima de 100% fica em âmbar, como aviso. ' +
+          'Cada sprint tem a sua alocação: copie da anterior e ajuste o que muda. Pessoa sem disciplina não conta na capacidade.'
       },
 
       'RN-PLN-18': {
@@ -955,6 +961,7 @@ export const ptBR = {
     itemIdPlaceholder: 'ID do item',
     capacityTitle: 'Capacidade da sprint',
     capacityTitleSquad: 'Capacidade da sprint · Squad {name}',
+    capacityTitleOf: 'Capacidade da sprint · {name}',
     capacityWithin: 'Dentro da capacidade',
     capacityAtLimit: 'No limite',
     capacityOver: 'Acima da capacidade',
@@ -963,6 +970,40 @@ export const ptBR = {
     sprintDays: 'Dias da sprint',
     frontBugPercent: '% de bugs frontend',
     backBugPercent: '% de bugs backend',
+    capacityNone: 'Sem alocação',
+    allocation: {
+      title: 'Alocação do time · {sprint}',
+      hint: 'Quanto da sprint cada pessoa dedica a cada Produto. Abaixo de 100% é normal: férias, folga.',
+      member: 'Colaborador',
+      discipline: 'Disciplina',
+      disciplinePlaceholder: 'Escolha',
+      inSprint: 'Na sprint',
+      emptyTitle: 'A sprint {sprint} ainda não tem alocação',
+      emptyText:
+        'Sem alocação, esta sprint não tem capacidade. Parta da sprint anterior e ajuste o que muda, como férias.',
+      copyPrevious: 'Copiar da sprint {sprint}',
+      recopy: 'Recopiar da sprint {sprint}',
+      recopyConfirm: 'Substituir a alocação desta sprint pela da sprint {sprint}?',
+      recopyOk: 'Substituir',
+      startEmpty: 'Começar do zero',
+      pickPlaceholder: 'Adicionar pessoa ao time',
+      pickLoading: 'Buscando os membros no Azure…',
+      pickEmpty: 'Digite o nome de quem vai entrar no time.',
+      addManual: 'Adicionar “{name}” sem vínculo com o Azure',
+      fetchFailed: 'Não deu para buscar os membros no Azure',
+      remove: 'Remover do time',
+      removeConfirm: 'Tirar {name} do time e da alocação de todas as sprints?',
+      noTeam: 'O time está vazio. Adicione as pessoas pelo campo acima.',
+      noDiscipline: 'sem disciplina',
+      whoIsHere: 'Quem está no {product} nesta sprint',
+      nobodyHere: 'Ninguém alocado neste Produto nesta sprint.',
+      notYet: 'A sprint {sprint} ainda não tem alocação.',
+      editInWhole: 'Editar alocação na Squad inteira',
+      buildInWhole: 'Montar alocação na Squad inteira',
+      byProduct: 'Por Produto',
+      byProductHint: 'Um Produto pode estourar mesmo com a Squad dentro da capacidade.',
+      bugsOf: 'bugs: front {front}% · back {back}%'
+    },
     totalAll: 'Total geral',
     workDataFailed: 'Falha ao ler ou gravar o planejamento no Perfil',
     capacityUnavailableTitle: 'Capacidade indisponível',
@@ -1060,6 +1101,15 @@ export const ptBR = {
       sprintShare: '% da sprint',
       capacityParams: '{days} dias de sprint · {hours} produtivas por dia',
       bugReserve: 'Reserva a bugs',
+      bugReserveAverage: 'Reserva a bugs (média dos Produtos)',
+      byProduct: 'Capacidade por Produto',
+      devsOf: 'Devs {discipline}',
+      bugsOf: 'Bugs {discipline}',
+      allocatedOf: '{discipline}: alocado / capacidade',
+      teamAllocation: 'Alocação do time',
+      whoIsHere: 'Quem está no {product}',
+      allocation: 'Alocação',
+      noAllocation: 'Esta sprint ainda não tem alocação do time: não há capacidade a comparar.',
       devs: 'Devs',
       capacity: 'Capacidade',
       allocated: 'Alocado',

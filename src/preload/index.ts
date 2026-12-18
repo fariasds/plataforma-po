@@ -43,6 +43,9 @@ const api: IpcBridge = {
     invoke(IPC_CHANNELS.getBugAnalysis, project, sprints, selectedSprint),
   getPlanning: (project, sprint) => invoke(IPC_CHANNELS.getPlanning, project, sprint),
   getPlanningItem: (id) => invoke(IPC_CHANNELS.getPlanningItem, id),
+  getTeamMembers: (selectionId) => invoke(IPC_CHANNELS.getTeamMembers, selectionId),
+  getTeamAvatars: (selectionId, memberIds) =>
+    invoke(IPC_CHANNELS.getTeamAvatars, selectionId, memberIds),
   getDaily: (project, sprint) => invoke(IPC_CHANNELS.getDaily, project, sprint),
   getCurrentUser: () => invoke(IPC_CHANNELS.getCurrentUser),
 

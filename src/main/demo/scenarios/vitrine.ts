@@ -1,3 +1,4 @@
+import { planningKeys } from '@shared/planning-keys'
 import { PEOPLE, SCRUM_PROCESS, azure, baseConfig, task, type HistoryEvent } from '../builders'
 import type { FakePerson, FakeWorkItem, Scenario } from '../types'
 import {
@@ -419,7 +420,8 @@ export const vitrine: Scenario = {
     'RN-ENT-01',
     'RN-ENT-08',
     'RN-BUG-02',
-    'RN-DLY-01'
+    'RN-DLY-01',
+    'RN-PLN-28'
   ],
   telas: ['entregas', 'bugs', 'desempenho', 'daily', 'planning', 'pedido-ia', 'home'],
   anchorDate: ANCHOR,
@@ -450,6 +452,31 @@ export const vitrine: Scenario = {
     ]
   }),
   selections: ['digital', 'loja', 'app'],
+  // Time e alocação do Perfil para a sprint 7 do Planning, partindo da sprint 6
+  // (RN-PLN-27, RN-PLN-28). Diego divide a sprint; Carla tira metade de férias.
+  workData: {
+    [planningKeys.team('perfil')]: [
+      { id: PEOPLE.ana.id, name: PEOPLE.ana.displayName, discipline: 'frontend' },
+      { id: PEOPLE.diego.id, name: PEOPLE.diego.displayName, discipline: 'frontend' },
+      { id: PEOPLE.bruno.id, name: PEOPLE.bruno.displayName, discipline: 'backend' },
+      { id: PEOPLE.carla.id, name: PEOPLE.carla.displayName, discipline: 'backend' }
+    ],
+    [planningKeys.allocation('perfil')]: {
+      '2026-10-19_2026-10-30': {
+        [PEOPLE.ana.id]: { loja: 100 },
+        [PEOPLE.diego.id]: { app: 100 },
+        [PEOPLE.bruno.id]: { loja: 100 },
+        [PEOPLE.carla.id]: { app: 100 }
+      },
+      '2026-11-02_2026-11-13': {
+        [PEOPLE.ana.id]: { loja: 100 },
+        [PEOPLE.diego.id]: { loja: 50, app: 50 },
+        [PEOPLE.bruno.id]: { loja: 100 },
+        [PEOPLE.carla.id]: { app: 50 }
+      }
+    },
+    [planningKeys.bugs('app')]: { frontBugPercent: 10, backBugPercent: 30 }
+  },
   azure: azure(
     [
       lojaProject({

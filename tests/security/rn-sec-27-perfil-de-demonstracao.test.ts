@@ -40,6 +40,8 @@ const { getTeamPerformanceData } = await import('../../src/main/services/azure/t
 const { getDailyData } = await import('../../src/main/services/azure/daily')
 const { getPlanningData } = await import('../../src/main/services/azure/planning')
 const { getPlanningItem } = await import('../../src/main/services/azure/planning-item')
+const { getTeamAvatars, getTeamMembers } =
+  await import('../../src/main/services/azure/team-members')
 const { getCurrentUser, clearUserProfileCache } =
   await import('../../src/main/services/azure/directory')
 const discovery = await import('../../src/main/services/azure/discovery')
@@ -88,6 +90,11 @@ async function runEveryScreen(): Promise<void> {
     await getTeamPerformanceData(selectionId, history)
     await getDailyData(selectionId, history[0])
     const planning = await getPlanningData(selectionId, current)
+    const members = await getTeamMembers(selectionId)
+    await getTeamAvatars(
+      selectionId,
+      members.map((m) => m.id)
+    )
     const ids = planning.items.map((item) => item.id)
     if (ids.length > 0) {
       await getPlanningItem(ids[0])
@@ -248,13 +255,13 @@ describe('RN-SEC-27: Perfil de demonstração sem rede e sem PAT', () => {
       manualIds: new Set(),
       effort: { frontend: false, backend: false, qa: false },
       capacity: {
-        frontDevs: 2,
-        backDevs: 2,
-        sprintDays: 10,
-        frontBugPercent: 20,
-        backBugPercent: 20
-      } as never,
+        frontend: { people: 0, hours: 0, bugPercent: null },
+        backend: { people: 0, hours: 0, bugPercent: null },
+        products: []
+      },
+      sprintDays: 10,
       productiveHoursPerDay: 6,
+      team: { members: [], allocation: null },
       storyPoints: { '1': 2, '2': 4, '3': 8, '5': 16 },
       showUnchecked: true
     })

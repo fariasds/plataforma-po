@@ -132,7 +132,23 @@ export const planningComRemanescentes: Scenario = {
       { id: 7002, product: 'loja', frontendPercent: 0, backendPercent: 50 }
     ],
     [planningKeys.unchecked(S4_KEY)]: [7004],
+    // Os devs gravados antes da alocação não valem mais; os dias e a reserva, sim (RN-PLN-16).
     [planningKeys.capacity]: { frontDevs: 1.5, sprintDays: 9, bugPercent: 25 },
+    // Sem Squads, o time e a alocação são do Perfil (RN-PLN-22): 1,5 de front, 2 de back.
+    [planningKeys.team('perfil')]: [
+      { id: PEOPLE.ana.id, name: PEOPLE.ana.displayName, discipline: 'frontend' },
+      { id: PEOPLE.diego.id, name: PEOPLE.diego.displayName, discipline: 'frontend' },
+      { id: PEOPLE.bruno.id, name: PEOPLE.bruno.displayName, discipline: 'backend' },
+      { id: PEOPLE.carla.id, name: PEOPLE.carla.displayName, discipline: 'backend' }
+    ],
+    [planningKeys.allocation('perfil')]: {
+      [S4_KEY]: {
+        [PEOPLE.ana.id]: { loja: 100 },
+        [PEOPLE.diego.id]: { loja: 50 },
+        [PEOPLE.bruno.id]: { loja: 100 },
+        [PEOPLE.carla.id]: { loja: 100 }
+      }
+    },
     [planningKeys.goal('loja', S4_KEY)]:
       'Objetivo: Permitir que o cliente acompanhe o pedido sem falar com o suporte\n' +
       'Impacto: menos chamados sobre entrega\n' +

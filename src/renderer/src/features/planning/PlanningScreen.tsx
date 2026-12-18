@@ -30,12 +30,14 @@ import { useActiveSquad } from '../../ipc/useActiveSquad'
 import { AddManualItemForm, type EffortAvailability } from './AddManualItemForm'
 import { AnticipationButton } from './AnticipationButton'
 import { CapacityPanel } from './CapacityPanel'
+import { sprintKeyLabel } from './planning-allocation'
 import { anticipatedDiscount, buildPlanningRows, type PlanningRow } from './planning-rules'
 import {
   planningKeys,
   useAnticipations,
   useLiveLeftovers,
   useManualItems,
+  usePlanningPool,
   useStoredValues
 } from './planning-work-data'
 import { ShareSummaryModal } from './ShareSummaryModal'
@@ -158,6 +160,13 @@ export function PlanningScreen(): React.JSX.Element {
   const uncheckedList = uncheckedStore.values[0]
   const uncheckedIds = useMemo(() => new Set(uncheckedList ?? []), [uncheckedList])
 
+  // Time, alocação e % de bugs da Squad; a capacidade é da seleção (RN-PLN-15, RN-PLN-28).
+  const pool = usePlanningPool(product, scopeIds, sprint?.key)
+  const previousLabel = pool.previousKey
+    ? (sprints.data?.find((s) => s.key === pool.previousKey)?.label ??
+      sprintKeyLabel(pool.previousKey))
+    : null
+
   const manual = useManualItems(scopeIds, sprint?.key)
   const manualItems = manual.items
   const liveLeftovers = useLiveLeftovers(manualItems.map((i) => i.id))
@@ -170,7 +179,7 @@ export function PlanningScreen(): React.JSX.Element {
     uncheckedStore.save([[...next]])
   }
 
-  const workDataError = uncheckedStore.error ?? manual.error ?? anticipations.error
+  const workDataError = uncheckedStore.error ?? manual.error ?? anticipations.error ?? pool.error
 
   // Remanescentes relidos do Azure e antecipados já descontados (RN-PLN-09, RN-PLN-24).
   const allItems = useMemo<PlanningRow[]>(
@@ -205,14 +214,17 @@ export function PlanningScreen(): React.JSX.Element {
     }
   }, [checkedItems, isAggregate, scopeIds, products])
 
-  const allocatedFrontHours = checkedItems.reduce(
-    (sum, i) => sum + spToHours(i.frontend, storyPoints),
-    0
-  )
-  const allocatedBackHours = checkedItems.reduce(
-    (sum, i) => sum + spToHours(i.backend, storyPoints),
-    0
-  )
+  // Horas dos itens marcados por Produto: cada Produto se compara com a própria capacidade.
+  const allocatedByProduct = useMemo(() => {
+    const byProduct = new Map<string, { frontend: number; backend: number }>()
+    for (const item of checkedItems) {
+      const current = byProduct.get(item.product) ?? { frontend: 0, backend: 0 }
+      current.frontend += spToHours(item.frontend, storyPoints)
+      current.backend += spToHours(item.backend, storyPoints)
+      byProduct.set(item.product, current)
+    }
+    return byProduct
+  }, [checkedItems, storyPoints])
 
   const discount = anticipatedDiscount(checkedItems)
   const discountOf: Partial<Record<string, number>> = {
@@ -255,7 +267,11 @@ export function PlanningScreen(): React.JSX.Element {
   const [sharing, setSharing] = useState(false)
   // Ao atualizar, os dados de antes ficam na tela, esmaecidos (RN-GLB-19).
   const loading =
-    planning.isPending || uncheckedStore.isPending || manual.isPending || anticipations.isPending
+    planning.isPending ||
+    uncheckedStore.isPending ||
+    manual.isPending ||
+    anticipations.isPending ||
+    pool.isPending
   const refreshing = planning.isFetching && !planning.isPending
 
   return (
@@ -304,6 +320,7 @@ export function PlanningScreen(): React.JSX.Element {
           uncheckedIds={uncheckedIds}
           manualIds={manualIds}
           effort={effort}
+          pool={pool}
         />
       )}
 
@@ -317,10 +334,27 @@ export function PlanningScreen(): React.JSX.Element {
         <>
           {effort.frontend || effort.backend ? (
             <CapacityPanel
-              allocatedFrontHours={allocatedFrontHours}
-              allocatedBackHours={allocatedBackHours}
+              state={pool}
+              selectionId={product}
+              products={scopeIds.map((id) => {
+                const member = products.find((p) => p.id === id)
+                return { id, name: member?.name ?? id, color: member?.color ?? NEUTRA[400] }
+              })}
+              title={
+                squad && product === squad.id
+                  ? t('planning.capacityTitleSquad', { name: squad.name })
+                  : t('planning.capacityTitleOf', { name: selection.selected?.name ?? product })
+              }
+              sprintName={sprintLabel}
+              previousName={previousLabel}
+              allocatedByProduct={allocatedByProduct}
               showFront={effort.frontend}
               showBack={effort.backend}
+              onOpenWhole={
+                pool.editable || !pool.pool.wholeId
+                  ? undefined
+                  : () => selection.onChange(pool.pool.wholeId!)
+              }
             />
           ) : (
             <Alert

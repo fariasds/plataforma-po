@@ -25,6 +25,8 @@ export interface FakeTeam {
   name: string
   /** IDs das iterações atribuídas ao time. */
   iterationIds: string[]
+  /** Quem está no time, para o time da Squad no Planning (RN-PLN-27). */
+  members?: Array<{ id: string; displayName: string; isContainer?: boolean }>
 }
 
 export interface FakeState {

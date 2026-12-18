@@ -9,6 +9,12 @@ import { validateConfiguration } from '@shared/config/validate'
 import { sprintMoment } from '@shared/home'
 import { planningKeys } from '@shared/planning-keys'
 import type { CapacityConfig } from '../../src/renderer/src/features/planning/planning-rules'
+import type { PlanningSummaryInput } from '../../src/renderer/src/features/planning/planning-summary'
+import type {
+  AllocationBook,
+  ProductBugs,
+  TeamMember
+} from '../../src/renderer/src/features/planning/planning-allocation'
 import { isAggregateSelection, squadOfSelection } from '@shared/squads'
 import { createFakeAzure, type FakeAzure } from '../../src/main/demo/fake-azure'
 import { SCENARIOS } from '../../src/main/demo/scenarios'
@@ -72,6 +78,10 @@ const { buildPlanningSummary, summaryToMarkdown } =
   await import('../../src/renderer/src/features/planning/planning-summary')
 const { buildPlanningRows, resolveCapacity, resolveSquadCapacity } =
   await import('../../src/renderer/src/features/planning/planning-rules')
+const { allocationCapacity, allocationPool } =
+  await import('../../src/renderer/src/features/planning/planning-allocation')
+const { getTeamAvatars, getTeamMembers } =
+  await import('../../src/main/services/azure/team-members')
 
 const APPROVED_DIR = join(__dirname, 'aprovados')
 
@@ -113,7 +123,7 @@ async function planningSprint(selectionId: string): Promise<UnifiedSprint | unde
   return (await sprintsFor(selectionId, PLANNABLE_SPRINTS, true))[0]
 }
 
-/** A capacidade que o painel mostra para a seleção (RN-PLN-16, RN-PLN-22). */
+/** Os dias e a reserva de antes da alocação, como o painel os resolve (RN-PLN-16, RN-PLN-22). */
 function capacityFor(scenario: Scenario, selectionId: string): CapacityConfig {
   const config = state.config!
   const stored = (key: string): object | null =>
@@ -128,6 +138,44 @@ function capacityFor(scenario: Scenario, selectionId: string): CapacityConfig {
     stored(planningKeys.squadCapacity(squadId)),
     stored(planningKeys.capacity)
   )
+}
+
+/**
+ * Capacidade, time e alocação da seleção, como o painel os monta (RN-PLN-15,
+ * RN-PLN-28): a alocação é da Squad da seleção, ou do Perfil sem Squads.
+ */
+function allocationFor(
+  scenario: Scenario,
+  selectionId: string,
+  productIds: string[],
+  sprintKey: string
+): Pick<PlanningSummaryInput, 'capacity' | 'sprintDays' | 'team'> {
+  const config = state.config!
+  const stored = <T>(key: string): T | undefined => scenario.workData?.[key] as T | undefined
+  const squadId = squadOf(selectionId)
+  const pool = allocationPool(config, config.squads.find((s) => s.id === squadId) ?? null)
+  const defaults = capacityFor(scenario, selectionId)
+  const team = stored<TeamMember[]>(planningKeys.team(pool.id)) ?? []
+  const allocation = stored<AllocationBook>(planningKeys.allocation(pool.id))?.[sprintKey] ?? null
+  const bugs = (productId: string): ProductBugs => {
+    const saved = stored<Partial<ProductBugs>>(planningKeys.bugs(productId))
+    return {
+      frontBugPercent: saved?.frontBugPercent ?? defaults.frontBugPercent,
+      backBugPercent: saved?.backBugPercent ?? defaults.backBugPercent
+    }
+  }
+  return {
+    capacity: allocationCapacity({
+      team,
+      allocation: allocation ?? {},
+      productIds,
+      bugs,
+      sprintDays: defaults.sprintDays,
+      productiveHoursPerDay: config.calendar.productiveHoursPerDay
+    }),
+    sprintDays: defaults.sprintDays,
+    team: { members: team, allocation }
+  }
 }
 
 function manualItems(
@@ -255,17 +303,31 @@ export const SCREENS: Record<string, ScreenRun> = {
         uncheckedIds: uncheckedIds(scenario, sprint),
         manualIds: new Set(manual.map((i) => i.id)),
         effort: { frontend: !!effortFrontend, backend: !!effortBackend, qa: !!effortQa },
-        capacity: capacityFor(scenario, selectionId),
+        ...allocationFor(
+          scenario,
+          selectionId,
+          products.map((p) => p.id),
+          sprint.key
+        ),
         productiveHoursPerDay: config.calendar.productiveHoursPerDay,
         storyPoints: config.storyPoints,
         goal: typeof goal === 'string' ? goal : undefined,
         showUnchecked: true
       })
 
+      const membros = await getTeamMembers(selectionId)
+      const fotos = await getTeamAvatars(
+        selectionId,
+        membros.map((m) => m.id)
+      )
+      expect(Object.values(fotos).filter((foto) => foto !== null)).toEqual([])
       return {
         sprint: sprint.key,
         dados: await getPlanningData(selectionId, sprint),
         remanescentes,
+        // O que "Buscar membros no Azure" traria; o time salvo está no resumo
+        // (RN-PLN-27). Só aparece em Cenário cujo time tem membros.
+        ...(membros.length > 0 ? { membros } : {}),
         resumo: summaryToMarkdown(summary)
       }
     })
@@ -330,6 +392,9 @@ const COVERED_HANDLERS: Record<string, string> = {
   getDaily: 'daily',
   getPlanning: 'planning',
   getPlanningItem: 'planning',
+  getTeamMembers: 'planning',
+  // Na demonstração não há foto (RN-SEC-27): a chamada roda, o resultado é sempre vazio.
+  getTeamAvatars: 'planning',
   getCurrentUser: 'usuario',
   discoverProjects: 'descoberta',
   discoverTeams: 'descoberta',

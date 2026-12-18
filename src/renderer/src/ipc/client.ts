@@ -42,6 +42,9 @@ export const ipc: IpcApi = {
     unwrap(window.api.getBugAnalysis(project, sprints, selectedSprint)),
   getPlanning: (project, sprint) => unwrap(window.api.getPlanning(project, sprint)),
   getPlanningItem: (id) => unwrap(window.api.getPlanningItem(id)),
+  getTeamMembers: (selectionId) => unwrap(window.api.getTeamMembers(selectionId)),
+  getTeamAvatars: (selectionId, memberIds) =>
+    unwrap(window.api.getTeamAvatars(selectionId, memberIds)),
   getDaily: (project, sprint) => unwrap(window.api.getDaily(project, sprint)),
   getCurrentUser: () => unwrap(window.api.getCurrentUser()),
 
