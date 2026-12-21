@@ -319,12 +319,12 @@
               "frontDevs": {
                 "type": "number",
                 "minimum": 0,
-                "description": "Pessoas de frontend (aceita fração)."
+                "description": "Sem uso: os devs de frontend vêm da alocação do time no Planning."
               },
               "backDevs": {
                 "type": "number",
                 "minimum": 0,
-                "description": "Pessoas de backend (aceita fração)."
+                "description": "Sem uso: os devs de backend vêm da alocação do time no Planning."
               },
               "sprintDays": {
                 "type": "integer",
@@ -620,12 +620,12 @@
         "frontDevs": {
           "type": "number",
           "minimum": 0,
-          "description": "Pessoas de frontend (aceita fração)."
+          "description": "Sem uso: os devs de frontend vêm da alocação do time no Planning."
         },
         "backDevs": {
           "type": "number",
           "minimum": 0,
-          "description": "Pessoas de backend (aceita fração)."
+          "description": "Sem uso: os devs de backend vêm da alocação do time no Planning."
         },
         "sprintDays": {
           "type": "integer",

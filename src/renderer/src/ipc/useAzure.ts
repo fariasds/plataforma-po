@@ -7,6 +7,7 @@ import type {
   DailyResult,
   PlanningResult,
   SprintDeliveryResult,
+  TeamMemberRef,
   TeamPerformanceResult
 } from '@shared/dashboards'
 import { t } from '../i18n'
@@ -208,5 +209,38 @@ export function usePlanning(
     queryKey: ['planning', selectionId, sprint?.key],
     enabled: sprint !== undefined,
     queryFn: () => ipc.getPlanning(selectionId, sprint!)
+  })
+}
+
+/**
+ * Fotos de quem está no time da Squad (RN-PLN-27). Pede só as de quem veio do
+ * Azure; quem foi adicionado à mão não tem foto. Sem foto, a tela mostra as iniciais.
+ */
+export function useTeamAvatars(
+  selectionId: string,
+  memberIds: string[]
+): Record<string, string | null> {
+  const ids = memberIds.filter((id) => !id.startsWith('manual-')).sort()
+  const { data } = useQuery({
+    queryKey: ['team-avatars', selectionId, ids],
+    enabled: ids.length > 0,
+    queryFn: () => ipc.getTeamAvatars(selectionId, ids),
+    staleTime: Infinity,
+    // Foto é enfeite: sem ela, as iniciais. Não vale insistir.
+    retry: false
+  })
+  return data ?? {}
+}
+
+/** Os membros dos times do Azure, para escolher quem entra no time (RN-PLN-27). */
+export function useAzureTeamMembers(
+  selectionId: string,
+  enabled: boolean
+): UseQueryResult<TeamMemberRef[]> {
+  return useQuery({
+    queryKey: ['team-members', selectionId],
+    enabled,
+    queryFn: () => ipc.getTeamMembers(selectionId),
+    staleTime: 5 * 60 * 1000
   })
 }

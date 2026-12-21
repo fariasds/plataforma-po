@@ -42,7 +42,7 @@ Use estes termos com este sentido, na conversa e nos nomes que criar:
 | `recurrentBugTag`  | Marcador no título que identifica bug reincidente, ou `null`.                                                                           |
 | `calendar`         | País dos feriados nacionais (`"BR"` ou omitido), feriados extras, expediente e horas produtivas por dia.                                |
 | `storyPoints`      | Tabela de conversão de pontos em horas.                                                                                                 |
-| `capacityDefaults` | Valores iniciais do painel de capacidade do Planning.                                                                                   |
+| `capacityDefaults` | Dias da sprint e % de bugs iniciais do Planning. Os devs vêm da alocação do time, feita no app: `frontDevs` e `backDevs` não têm uso.   |
 
 `cadence` do Produto: `"sprints"` quando ele tem iterações próprias no Azure;
 `"continuous"` quando é um fluxo sem iterações — os indicadores o medem pela janela

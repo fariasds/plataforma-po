@@ -1,6 +1,6 @@
 /**
  * Chaves dos Dados de trabalho do Planning (RN-PLN-07, RN-PLN-12, RN-PLN-16,
- * RN-PLN-20, RN-PLN-26). Usam o ID do Produto e a chave da Sprint unificada, nunca nomes
+ * RN-PLN-20, RN-PLN-26, RN-PLN-27, RN-PLN-28). Usam o ID do Produto e a chave da Sprint unificada, nunca nomes
  * (RN-CFG-08). Moram no `shared` porque o main também lê os remanescentes ao
  * montar o pedido do objetivo da sprint.
  */
@@ -22,6 +22,15 @@ export const planningKeys = {
     `planning:goal:${keyPart(selectionId)}:${keyPart(sprintKey)}`,
   /** Capacidade do Perfil inteiro: a de quem não tem Squads, e o ponto de partida de cada Squad. */
   capacity: 'planning:capacity',
-  /** Capacidade de uma Squad (RN-PLN-22). */
-  squadCapacity: (squadId: string): string => `planning:capacity:${keyPart(squadId)}`
+  /** Capacidade de uma Squad (RN-PLN-22): hoje, os dias da sprint. */
+  squadCapacity: (squadId: string): string => `planning:capacity:${keyPart(squadId)}`,
+  /** Time da Squad, ou do Perfil sem Squads (RN-PLN-27). */
+  team: (poolId: string): string => `planning:team:${keyPart(poolId)}`,
+  /**
+   * Alocação da Squad, todas as sprints numa chave só, pela chave da sprint
+   * (RN-PLN-28): copiar da sprint anterior precisa achar a mais recente que tem uma.
+   */
+  allocation: (poolId: string): string => `planning:allocation:${keyPart(poolId)}`,
+  /** % de bugs de um Produto, válido para todas as sprints (RN-PLN-16). */
+  bugs: (productId: string): string => `planning:bugs:${keyPart(productId)}`
 }

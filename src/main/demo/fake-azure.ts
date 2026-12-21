@@ -318,6 +318,17 @@ export function createFakeAzure(state: AzureState): FakeAzure {
         defaultTeam: { name: p.defaultTeam }
       }
     }
+    if ((m = matches(segments, ['_apis', 'projects', null, 'teams', null, 'members']))) {
+      checkQuery(path, query, ['$top', '$skip'])
+      const team = project(m[0]).teams.find((t) => t.name.toLowerCase() === m![1].toLowerCase())
+      if (!team) throw new UnknownAzureRequestError(`time desconhecido em ${path}`)
+      return page(
+        (team.members ?? []).map(({ id, displayName, isContainer }) => ({
+          identity: { id, displayName, uniqueName: `${id}@contoso.example`, isContainer }
+        })),
+        query
+      )
+    }
     if ((m = matches(segments, ['_apis', 'projects', null, 'teams']))) {
       checkQuery(path, query, ['$top', '$skip'])
       return page(

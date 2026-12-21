@@ -21,8 +21,30 @@
         "qa": 0
       }
     },
+    "membros": [
+      {
+        "id": "00000000-0000-4000-8000-0000000000a1",
+        "name": "Ana Souza"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000b2",
+        "name": "Bruno Lima"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000c3",
+        "name": "Carla Dias"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000d4",
+        "name": "Diego Rocha"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000e5",
+        "name": "Eva Martins"
+      }
+    ],
     "remanescentes": [],
-    "resumo": "# Planning · 21 de set. → 02 de out.\n\nApp Mobile · gerado em (data da geração)\n\n## Resumo geral\n\n| Disciplina | Pontos | Uso da capacidade | Situação |\n| --- | --- | --- | --- |\n| Front | 2 | 6% | 🟢 Dentro da capacidade |\n| Back | 1 | 2% | 🟢 Dentro da capacidade |\n| **Total geral** | **3** | 4% | 🟢 Dentro da capacidade |\n\n## Capacidade da sprint\n\n10 dias de sprint · 6h produtivas por dia\n\n|  | Front | Back |\n| --- | --- | --- |\n| Devs | 1,5 | 2 |\n| Reserva a bugs | 20% | 20% |\n| Capacidade | 72h | 96h |\n| Alocado | 4h | 2h |\n| Saldo | 68h | 94h |\n\n## Itens da sprint\n\n| ID | Título | Prioridade | Front | Back | Total |\n| --- | --- | --- | --- | --- | --- |\n| [#3101](https://dev.azure.com/contoso/_workitems/edit/3101) | Login com biometria | P1 | 2 | 1 | **3** |\n| **Total** | 1 item |  | **2** | **1** | **3** |\n",
+    "resumo": "# Planning · 21 de set. → 02 de out.\n\nApp Mobile · gerado em (data da geração)\n\n## Resumo geral\n\n| Disciplina | Pontos | Uso da capacidade | Situação |\n| --- | --- | --- | --- |\n| Front | 2 | 17% | 🟢 Dentro da capacidade |\n| Back | 1 | 9% | 🟢 Dentro da capacidade |\n| **Total geral** | **3** | 13% | 🟢 Dentro da capacidade |\n\n## Capacidade da sprint\n\n10 dias de sprint · 6h produtivas por dia\n\n|  | Front | Back |\n| --- | --- | --- |\n| Devs | 0,5 | 0,5 |\n| Reserva a bugs | 20% | 25% |\n| Capacidade | 24h | 22,5h |\n| Alocado | 4h | 2h |\n| Saldo | 20h | 20,5h |\n\n### Quem está no App Mobile\n\n| Colaborador | Disciplina | Alocação |\n| --- | --- | --- |\n| Diego Rocha | Frontend | 50% |\n| Carla Dias | Backend | 50% |\n| Eva Martins | QA | 50% |\n| Estagiário | sem disciplina | 100% |\n\n## Itens da sprint\n\n| ID | Título | Prioridade | Front | Back | Total |\n| --- | --- | --- | --- | --- | --- |\n| [#3101](https://dev.azure.com/contoso/_workitems/edit/3101) | Login com biometria | P1 | 2 | 1 | **3** |\n| **Total** | 1 item |  | **2** | **1** | **3** |\n",
     "sprint": "2026-09-21_2026-10-02"
   },
   "backoffice": {
@@ -36,7 +58,7 @@
       }
     },
     "remanescentes": [],
-    "resumo": "# Planning · 28 de set. → 09 de out.\n\nBackoffice · gerado em (data da geração)\n\n## Resumo geral\n\n| Disciplina | Pontos | Uso da capacidade | Situação |\n| --- | --- | --- | --- |\n| Front | 0 | 0% | 🟢 Dentro da capacidade |\n| Back | 0 | 0% | 🟢 Dentro da capacidade |\n| **Total geral** | **0** | 0% | 🟢 Dentro da capacidade |\n\n## Capacidade da sprint\n\n10 dias de sprint · 6h produtivas por dia\n\n|  | Front | Back |\n| --- | --- | --- |\n| Devs | 1,5 | 2 |\n| Reserva a bugs | 20% | 20% |\n| Capacidade | 72h | 96h |\n| Alocado | 0h | 0h |\n| Saldo | 72h | 96h |\n\n## Itens da sprint\n\nNenhum item marcado para esta sprint.\n",
+    "resumo": "# Planning · 28 de set. → 09 de out.\n\nBackoffice · gerado em (data da geração)\n\n## Resumo geral\n\n| Disciplina | Pontos | Uso da capacidade | Situação |\n| --- | --- | --- | --- |\n| Front | 0 | — | ⚪ Sem alocação |\n| Back | 0 | — | ⚪ Sem alocação |\n| **Total geral** | **0** | — | ⚪ Sem alocação |\n\n## Capacidade da sprint\n\nEsta sprint ainda não tem alocação do time: não há capacidade a comparar.\n\n## Itens da sprint\n\nNenhum item marcado para esta sprint.\n",
     "sprint": "2026-09-28_2026-10-09"
   },
   "loja": {
@@ -72,8 +94,30 @@
         "qa": 0
       }
     },
+    "membros": [
+      {
+        "id": "00000000-0000-4000-8000-0000000000a1",
+        "name": "Ana Souza"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000b2",
+        "name": "Bruno Lima"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000c3",
+        "name": "Carla Dias"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000d4",
+        "name": "Diego Rocha"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000e5",
+        "name": "Eva Martins"
+      }
+    ],
     "remanescentes": [],
-    "resumo": "# Planning · 21 de set. → 02 de out.\n\nLoja Online · gerado em (data da geração)\n\n## Resumo geral\n\n| Disciplina | Pontos | Uso da capacidade | Situação |\n| --- | --- | --- | --- |\n| Front | 5 | 17% | 🟢 Dentro da capacidade |\n| Back | 8 | 25% | 🟢 Dentro da capacidade |\n| **Total geral** | **13** | 21% | 🟢 Dentro da capacidade |\n\n## Capacidade da sprint\n\n10 dias de sprint · 6h produtivas por dia\n\n|  | Front | Back |\n| --- | --- | --- |\n| Devs | 1,5 | 2 |\n| Reserva a bugs | 20% | 20% |\n| Capacidade | 72h | 96h |\n| Alocado | 12h | 24h |\n| Saldo | 60h | 72h |\n\n## Itens da sprint\n\n| ID | Título | Prioridade | Front | Back | Total |\n| --- | --- | --- | --- | --- | --- |\n| [#3001](https://dev.azure.com/contoso/_workitems/edit/3001) | Cupom no checkout | P1 | 2 | 3 | **5** |\n| [#3002](https://dev.azure.com/contoso/_workitems/edit/3002) | Frete por região | P2 | 3 | 5 | **8** |\n| **Total** | 2 itens |  | **5** | **8** | **13** |\n",
+    "resumo": "# Planning · 21 de set. → 02 de out.\n\nLoja Online · gerado em (data da geração)\n\n## Resumo geral\n\n| Disciplina | Pontos | Uso da capacidade | Situação |\n| --- | --- | --- | --- |\n| Front | 5 | 15% | 🟢 Dentro da capacidade |\n| Back | 8 | 57% | 🟢 Dentro da capacidade |\n| **Total geral** | **13** | 29% | 🟢 Dentro da capacidade |\n\n## Capacidade da sprint\n\n10 dias de sprint · 6h produtivas por dia\n\n|  | Front | Back |\n| --- | --- | --- |\n| Devs | 1,5 | 1 |\n| Reserva a bugs | 10% | 30% |\n| Capacidade | 81h | 42h |\n| Alocado | 12h | 24h |\n| Saldo | 69h | 18h |\n\n### Quem está no Loja Online\n\n| Colaborador | Disciplina | Alocação |\n| --- | --- | --- |\n| Ana Souza | Frontend | 100% |\n| Diego Rocha | Frontend | 50% |\n| Bruno Lima | Backend | 100% |\n| Eva Martins | QA | 50% |\n\n## Itens da sprint\n\n| ID | Título | Prioridade | Front | Back | Total |\n| --- | --- | --- | --- | --- | --- |\n| [#3001](https://dev.azure.com/contoso/_workitems/edit/3001) | Cupom no checkout | P1 | 2 | 3 | **5** |\n| [#3002](https://dev.azure.com/contoso/_workitems/edit/3002) | Frete por região | P2 | 3 | 5 | **8** |\n| **Total** | 2 itens |  | **5** | **8** | **13** |\n",
     "sprint": "2026-09-21_2026-10-02"
   },
   "portal": {
@@ -98,8 +142,18 @@
         "qa": 0
       }
     },
+    "membros": [
+      {
+        "id": "00000000-0000-4000-8000-0000000000a1",
+        "name": "Ana Souza"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000e5",
+        "name": "Eva Martins"
+      }
+    ],
     "remanescentes": [],
-    "resumo": "# Planning · 28 de set. → 09 de out.\n\nPortal do Parceiro · gerado em (data da geração)\n\n## Resumo geral\n\n| Disciplina | Pontos | Uso da capacidade | Situação |\n| --- | --- | --- | --- |\n| Front | 3 | 17% | 🟢 Dentro da capacidade |\n| Back | 5 | 33% | 🟢 Dentro da capacidade |\n| **Total geral** | **8** | 25% | 🟢 Dentro da capacidade |\n\n## Capacidade da sprint\n\n10 dias de sprint · 6h produtivas por dia\n\n|  | Front | Back |\n| --- | --- | --- |\n| Devs | 1 | 1 |\n| Reserva a bugs | 20% | 20% |\n| Capacidade | 48h | 48h |\n| Alocado | 8h | 16h |\n| Saldo | 40h | 32h |\n\n## Itens da sprint\n\n| ID | Título | Prioridade | Front | Back | Total |\n| --- | --- | --- | --- | --- | --- |\n| [#3201](https://dev.azure.com/contoso/_workitems/edit/3201) | Cadastro de parceiro em etapas | P1 | 3 | 5 | **8** |\n| **Total** | 1 item |  | **3** | **5** | **8** |\n",
+    "resumo": "# Planning · 28 de set. → 09 de out.\n\nPortal do Parceiro · gerado em (data da geração)\n\n## Resumo geral\n\n| Disciplina | Pontos | Uso da capacidade | Situação |\n| --- | --- | --- | --- |\n| Front | 3 | — | ⚪ Sem alocação |\n| Back | 5 | — | ⚪ Sem alocação |\n| **Total geral** | **8** | — | ⚪ Sem alocação |\n\n## Capacidade da sprint\n\nEsta sprint ainda não tem alocação do time: não há capacidade a comparar.\n\n## Itens da sprint\n\n| ID | Título | Prioridade | Front | Back | Total |\n| --- | --- | --- | --- | --- | --- |\n| [#3201](https://dev.azure.com/contoso/_workitems/edit/3201) | Cadastro de parceiro em etapas | P1 | 3 | 5 | **8** |\n| **Total** | 1 item |  | **3** | **5** | **8** |\n",
     "sprint": "2026-09-28_2026-10-09"
   },
   "squad-digital": {
@@ -146,8 +200,30 @@
         "qa": 0
       }
     },
+    "membros": [
+      {
+        "id": "00000000-0000-4000-8000-0000000000a1",
+        "name": "Ana Souza"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000b2",
+        "name": "Bruno Lima"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000c3",
+        "name": "Carla Dias"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000d4",
+        "name": "Diego Rocha"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000e5",
+        "name": "Eva Martins"
+      }
+    ],
     "remanescentes": [],
-    "resumo": "# Planning · 21 de set. → 02 de out.\n\nSquad Digital · gerado em (data da geração)\n\n## Resumo geral\n\n| Disciplina | Pontos | Uso da capacidade | Situação |\n| --- | --- | --- | --- |\n| Front | 7 | 22% | 🟢 Dentro da capacidade |\n| Back | 9 | 27% | 🟢 Dentro da capacidade |\n| **Total geral** | **16** | 25% | 🟢 Dentro da capacidade |\n\n| Produto | Front | Back | Total | % da sprint |\n| --- | --- | --- | --- | --- |\n| Loja Online | 5 | 8 | 13 | 81% |\n| App Mobile | 2 | 1 | 3 | 19% |\n\n## Capacidade da sprint\n\n10 dias de sprint · 6h produtivas por dia\n\n|  | Front | Back |\n| --- | --- | --- |\n| Devs | 1,5 | 2 |\n| Reserva a bugs | 20% | 20% |\n| Capacidade | 72h | 96h |\n| Alocado | 16h | 26h |\n| Saldo | 56h | 70h |\n\n## Itens da sprint\n\n| ID | Título | Produto | Prioridade | Front | Back | Total |\n| --- | --- | --- | --- | --- | --- | --- |\n| [#3001](https://dev.azure.com/contoso/_workitems/edit/3001) | Cupom no checkout | Loja Online | P1 | 2 | 3 | **5** |\n| [#3101](https://dev.azure.com/contoso/_workitems/edit/3101) | Login com biometria | App Mobile | P1 | 2 | 1 | **3** |\n| [#3002](https://dev.azure.com/contoso/_workitems/edit/3002) | Frete por região | Loja Online | P2 | 3 | 5 | **8** |\n| **Total** | 3 itens |  |  | **7** | **9** | **16** |\n",
+    "resumo": "# Planning · 21 de set. → 02 de out.\n\nSquad Digital · gerado em (data da geração)\n\n## Resumo geral\n\n| Disciplina | Pontos | Uso da capacidade | Situação |\n| --- | --- | --- | --- |\n| Front | 7 | 15% | 🟢 Dentro da capacidade |\n| Back | 9 | 40% | 🟢 Dentro da capacidade |\n| **Total geral** | **16** | 25% | 🟢 Dentro da capacidade |\n\n| Produto | Front | Back | Total | % da sprint |\n| --- | --- | --- | --- | --- |\n| Loja Online | 5 | 8 | 13 | 81% |\n| App Mobile | 2 | 1 | 3 | 19% |\n\n## Capacidade da sprint\n\n10 dias de sprint · 6h produtivas por dia\n\n|  | Front | Back |\n| --- | --- | --- |\n| Devs | 2 | 1,5 |\n| Reserva a bugs (média dos Produtos) | 13% | 28% |\n| Capacidade | 105h | 64,5h |\n| Alocado | 16h | 26h |\n| Saldo | 89h | 38,5h |\n\n### Capacidade por Produto\n\n| Produto | Devs Front | Bugs Front | Front: alocado / capacidade | Devs Back | Bugs Back | Back: alocado / capacidade |\n| --- | --- | --- | --- | --- | --- | --- |\n| Loja Online | 1,5 | 10% | 12h / 81h 🟢 | 1 | 30% | 24h / 42h 🟢 |\n| App Mobile | 0,5 | 20% | 4h / 24h 🟢 | 0,5 | 25% | 2h / 22,5h 🟢 |\n\n### Alocação do time\n\n| Colaborador | Disciplina | Loja Online | App Mobile | Na sprint |\n| --- | --- | --- | --- | --- |\n| Ana Souza | Frontend | 100% | — | 100% |\n| Diego Rocha | Frontend | 50% | 50% | 100% |\n| Bruno Lima | Backend | 100% | — | 100% |\n| Carla Dias | Backend | — | 50% | 50% |\n| Eva Martins | QA | 50% | 50% | 100% |\n| Estagiário | sem disciplina | — | 100% | 100% |\n\n## Itens da sprint\n\n| ID | Título | Produto | Prioridade | Front | Back | Total |\n| --- | --- | --- | --- | --- | --- | --- |\n| [#3001](https://dev.azure.com/contoso/_workitems/edit/3001) | Cupom no checkout | Loja Online | P1 | 2 | 3 | **5** |\n| [#3101](https://dev.azure.com/contoso/_workitems/edit/3101) | Login com biometria | App Mobile | P1 | 2 | 1 | **3** |\n| [#3002](https://dev.azure.com/contoso/_workitems/edit/3002) | Frete por região | Loja Online | P2 | 3 | 5 | **8** |\n| **Total** | 3 itens |  |  | **7** | **9** | **16** |\n",
     "sprint": "2026-09-21_2026-10-02"
   }
 }

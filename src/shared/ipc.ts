@@ -18,6 +18,7 @@ import type {
   DailyResult,
   PlanningLookupItem,
   PlanningResult,
+  TeamMemberRef,
   SprintDeliveryResult,
   TeamPerformanceResult
 } from './dashboards'
@@ -183,6 +184,12 @@ export interface IpcApi {
   getPlanning(selectionId: string, sprint: UnifiedSprint): Promise<PlanningResult>
   /** Looks up one work item by ID, for pulling leftovers into the plan. */
   getPlanningItem(id: number): Promise<PlanningLookupItem>
+  /**
+   * Membros dos times do Azure dos Produtos da seleção, sem repetição e sem grupos
+   * (RN-PLN-27). Sem `team` no Produto, vale o time padrão do projeto.
+   */
+  getTeamMembers(selectionId: string): Promise<TeamMemberRef[]>
+  getTeamAvatars(selectionId: string, memberIds: string[]): Promise<Record<string, string | null>>
   /** Estado da sprint corrente item a item, para a daily. */
   getDaily(selectionId: string, sprint: UnifiedSprint): Promise<DailyResult>
 
@@ -269,6 +276,8 @@ export const IPC_CHANNELS = {
   getBugAnalysis: 'azure:bug-analysis',
   getPlanning: 'azure:planning',
   getPlanningItem: 'azure:planning-item',
+  getTeamMembers: 'azure:team-members',
+  getTeamAvatars: 'azure:team-avatars',
   getDaily: 'azure:daily',
   getCurrentUser: 'azure:current-user',
   discoverProjects: 'discovery:projects',

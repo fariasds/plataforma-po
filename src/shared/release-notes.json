@@ -1,5 +1,31 @@
 [
   {
+    "version": "1.6.0",
+    "date": "2026-12-17",
+    "items": [
+      {
+        "type": "new",
+        "highlight": true,
+        "title": "Capacidade por Produto, a partir da alocação do time",
+        "text": "No Planning, diga quem do time trabalha em cada Produto na sprint e com que percentual. A capacidade sai daí, por Produto, e a Squad soma os seus Produtos.",
+        "details": "Cada pessoa tem uma disciplina (frontend, backend ou QA) e um percentual em cada Produto, que não precisa fechar 100%: férias e outras frentes ficam de fora. O % de bugs é de cada Produto, e os dias da sprint, da Squad. Para a próxima sprint, \"Copiar da sprint anterior\" traz a alocação para você só ajustar.",
+        "screen": "planning"
+      },
+      {
+        "type": "new",
+        "title": "Time montado pessoa a pessoa",
+        "text": "Busque pelo nome entre os membros dos times do Azure DevOps dos seus Produtos, ou adicione à mão quem não está lá. A foto vem do Azure, como na Daily.",
+        "screen": "planning"
+      },
+      {
+        "type": "improvement",
+        "title": "Resumo do Planning com a alocação",
+        "text": "O resumo para compartilhar mostra a capacidade de cada Produto e quem está em cada um.",
+        "screen": "planning"
+      }
+    ]
+  },
+  {
     "version": "1.5.0",
     "date": "2026-11-21",
     "items": [

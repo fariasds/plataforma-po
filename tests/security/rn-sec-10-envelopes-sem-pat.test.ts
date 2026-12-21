@@ -49,6 +49,8 @@ const ARGS: { [K in keyof IpcApi]: unknown[] } = {
   getBugAnalysis: ['loja', [sprint], sprint],
   getPlanning: ['loja', sprint],
   getPlanningItem: [101],
+  getTeamMembers: ['loja'],
+  getTeamAvatars: ['loja', ['u-ana']],
   getDaily: ['loja', sprint],
   getCurrentUser: [],
   // A descoberta roda antes de haver Configuração válida, com o mesmo PAT.

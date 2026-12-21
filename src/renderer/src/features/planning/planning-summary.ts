@@ -4,14 +4,18 @@ import { spToHours, type StoryPointsTable } from '@shared/story-points'
 import { formatHours, formatNumber, t, tPlural } from '../../i18n'
 import {
   anticipatedDiscount,
-  capacityHours,
   capacityRatio,
   capacityStatus,
   comparePlanningItems,
-  type CapacityConfig,
   type CapacityStatus,
   type PlanningRow
 } from './planning-rules'
+import {
+  memberTotal,
+  type SelectionCapacity,
+  type SprintAllocation,
+  type TeamMember
+} from './planning-allocation'
 
 /**
  * Resumo do Planning para colar no Loop ou no Teams (RN-PLN-18, RN-PLN-19).
@@ -32,6 +36,8 @@ export type SummaryCell =
     }
 
 export interface SummaryTable {
+  /** Subtítulo da tabela, dentro da seção. */
+  title?: string
   headers: string[]
   rows: SummaryCell[][]
 }
@@ -76,8 +82,12 @@ export interface PlanningSummaryInput {
   uncheckedIds: ReadonlySet<number>
   manualIds: ReadonlySet<number>
   effort: { frontend: boolean; backend: boolean; qa: boolean }
-  capacity: CapacityConfig
+  /** Capacidade da seleção, pela alocação do time (RN-PLN-15). */
+  capacity: SelectionCapacity
+  sprintDays: number
   productiveHoursPerDay: number
+  /** Time e alocação da sprint; `allocation` é `null` quando ela não tem uma (RN-PLN-28). */
+  team: { members: TeamMember[]; allocation: SprintAllocation | null }
   storyPoints: StoryPointsTable
   /** Objetivo da sprint aceito pelo PO (RN-PLN-20). Vazio, a seção não existe. */
   goal?: string
@@ -147,6 +157,10 @@ export function buildPlanningSummary(input: PlanningSummaryInput): PlanningSumma
     Math.round(checked.reduce((total, item) => total + spToHours(item[key], storyPoints), 0) * 10) /
     10
 
+  const productName = (id: string): string =>
+    input.products.find((product) => product.id === id)?.name ?? id
+  const round1 = (value: number): number => Math.round(value * 10) / 10
+
   const disciplines = (
     [
       { key: 'frontend', label: t('disciplines.front') },
@@ -156,7 +170,11 @@ export function buildPlanningSummary(input: PlanningSummaryInput): PlanningSumma
   ).filter(({ key }) => effort[key])
 
   // A capacidade só existe para frontend e backend (RN-PLN-17).
-  const capacity = capacityHours(input.capacity, input.productiveHoursPerDay)
+  const hasAllocation = input.team.allocation !== null
+  const capacity = {
+    frontend: input.capacity.frontend.hours,
+    backend: input.capacity.backend.hours
+  }
   const measured = disciplines.filter(
     (d): d is (typeof disciplines)[number] & { key: 'frontend' | 'backend' } => d.key !== 'qa'
   )
@@ -164,6 +182,8 @@ export function buildPlanningSummary(input: PlanningSummaryInput): PlanningSumma
   const allocated = { frontend: hours('frontend'), backend: hours('backend') }
 
   const usage = (allocatedHours: number, capacityTotal: number): SummaryCell[] => {
+    // Sprint sem alocação não tem capacidade: cinza, não estouro (RN-PLN-28).
+    if (!hasAllocation) return [NONE, `⚪ ${t('planning.capacityNone')}`]
     const ratio = capacityRatio(allocatedHours, capacityTotal)
     return [percent(ratio), statusLabel(capacityStatus(ratio))]
   }
@@ -239,40 +259,123 @@ export function buildPlanningSummary(input: PlanningSummaryInput): PlanningSumma
   ]
 
   if (hasCapacity) {
-    const devs = { frontend: input.capacity.frontDevs, backend: input.capacity.backDevs }
-    const bugReserve = {
-      frontend: input.capacity.frontBugPercent,
-      backend: input.capacity.backBugPercent
-    }
+    const selection = input.capacity
     const row = (label: string, value: (key: 'frontend' | 'backend') => string): SummaryCell[] => [
       label,
       ...measured.map((d) => value(d.key))
     ]
+    const bugText = (value: number | null): string => (value === null ? NONE : percent(value / 100))
+    const aggregate = input.products.length > 1
+    const tables: SummaryTable[] = []
+    if (hasAllocation) {
+      tables.push({
+        headers: ['', ...measured.map((d) => d.label)],
+        rows: [
+          row(t('planning.summary.devs'), (key) => points(selection[key].people)),
+          row(
+            aggregate ? t('planning.summary.bugReserveAverage') : t('planning.summary.bugReserve'),
+            (key) => bugText(selection[key].bugPercent)
+          ),
+          row(t('planning.summary.capacity'), (key) => formatHours(round1(capacity[key]))),
+          row(t('planning.summary.allocated'), (key) => formatHours(allocated[key])),
+          row(t('planning.summary.balance'), (key) =>
+            formatHours(round1(capacity[key] - allocated[key]))
+          )
+        ]
+      })
+    }
+
+    // Cada Produto contra a própria capacidade (RN-PLN-29).
+    if (aggregate && hasAllocation) {
+      const byProduct = (productId: string, key: 'frontend' | 'backend'): number =>
+        round1(
+          checked
+            .filter((item) => item.product === productId)
+            .reduce((total, item) => total + spToHours(item[key], storyPoints), 0)
+        )
+      tables.push({
+        title: t('planning.summary.byProduct'),
+        headers: [
+          t('common.product'),
+          ...measured.flatMap((d) => [
+            t('planning.summary.devsOf', { discipline: d.label }),
+            t('planning.summary.bugsOf', { discipline: d.label }),
+            t('planning.summary.allocatedOf', { discipline: d.label })
+          ])
+        ],
+        rows: selection.products.map((product) => [
+          productName(product.productId),
+          ...measured.flatMap((d) => {
+            const done = byProduct(product.productId, d.key)
+            const ratio = capacityRatio(done, product[d.key].hours)
+            return [
+              points(product[d.key].people),
+              bugText(product[d.key].bugPercent),
+              `${formatHours(done)} / ${formatHours(round1(product[d.key].hours))} ${STATUS_SYMBOL[capacityStatus(ratio)]}`
+            ]
+          })
+        ])
+      })
+    }
+
+    // Quem está na seleção: a tabela da Squad, ou as pessoas do Produto (RN-PLN-18).
+    const allocation = input.team.allocation
+    if (allocation) {
+      const productIds = input.products.map((p) => p.id)
+      const members = input.team.members.filter(
+        (m) => memberTotal(allocation, m.id, productIds) > 0
+      )
+      const disciplineLabel = (m: TeamMember): string =>
+        m.discipline ? t(`disciplines.${m.discipline}`) : t('planning.allocation.noDiscipline')
+      if (members.length > 0) {
+        tables.push(
+          aggregate
+            ? {
+                title: t('planning.summary.teamAllocation'),
+                headers: [
+                  t('planning.allocation.member'),
+                  t('planning.allocation.discipline'),
+                  ...input.products.map((p) => p.name),
+                  t('planning.allocation.inSprint')
+                ],
+                rows: members.map((m) => [
+                  m.name,
+                  disciplineLabel(m),
+                  ...productIds.map((id) => {
+                    const value = allocation[m.id]?.[id]
+                    return value ? `${value}%` : NONE
+                  }),
+                  `${memberTotal(allocation, m.id, productIds)}%`
+                ])
+              }
+            : {
+                title: t('planning.summary.whoIsHere', { product: input.products[0].name }),
+                headers: [
+                  t('planning.allocation.member'),
+                  t('planning.allocation.discipline'),
+                  t('planning.summary.allocation')
+                ],
+                rows: members.map((m) => [
+                  m.name,
+                  disciplineLabel(m),
+                  `${allocation[m.id]?.[productIds[0]] ?? 0}%`
+                ])
+              }
+        )
+      }
+    }
+
     sections.push({
       title: t('planning.capacityTitle'),
-      note: t('planning.summary.capacityParams', {
-        days: input.capacity.sprintDays,
-        hours: formatHours(input.productiveHoursPerDay)
-      }),
-      tables: [
-        {
-          headers: ['', ...measured.map((d) => d.label)],
-          rows: [
-            row(t('planning.summary.devs'), (key) => points(devs[key])),
-            row(t('planning.summary.bugReserve'), (key) => percent(bugReserve[key] / 100)),
-            row(t('planning.summary.capacity'), (key) => formatHours(capacity[key])),
-            row(t('planning.summary.allocated'), (key) => formatHours(allocated[key])),
-            row(t('planning.summary.balance'), (key) =>
-              formatHours(Math.round((capacity[key] - allocated[key]) * 10) / 10)
-            )
-          ]
-        }
-      ]
+      note: hasAllocation
+        ? t('planning.summary.capacityParams', {
+            days: input.sprintDays,
+            hours: formatHours(input.productiveHoursPerDay)
+          })
+        : t('planning.summary.noAllocation'),
+      tables
     })
   }
-
-  const productName = (id: string): string =>
-    input.products.find((product) => product.id === id)?.name ?? id
 
   // "Front 50% · Back 25%", só das disciplinas ligadas na Configuração.
   const shareText = (
@@ -412,7 +515,8 @@ function cellHtml(cell: SummaryCell): string {
 }
 
 export function summaryToHtml(summary: PlanningSummary): string {
-  const table = ({ headers, rows }: SummaryTable): string =>
+  const table = ({ title, headers, rows }: SummaryTable): string =>
+    (title ? `<h3>${escapeHtml(title)}</h3>` : '') +
     '<table><thead><tr>' +
     headers.map((header) => `<th>${escapeHtml(header)}</th>`).join('') +
     '</tr></thead><tbody>' +
@@ -468,8 +572,9 @@ function cellMarkdown(cell: SummaryCell): string {
 
 export function summaryToMarkdown(summary: PlanningSummary): string {
   const line = (cells: string[]): string => `| ${cells.join(' | ')} |`
-  const table = ({ headers, rows }: SummaryTable): string =>
+  const table = ({ title, headers, rows }: SummaryTable): string =>
     [
+      ...(title ? [`### ${escapeMarkdown(title)}`, ''] : []),
       line(headers.map(escapeMarkdown)),
       line(headers.map(() => '---')),
       ...rows.map((row) => line(row.map(cellMarkdown)))
